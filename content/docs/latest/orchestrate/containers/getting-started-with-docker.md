@@ -167,7 +167,7 @@ docker run -d -p 80:80 registry.example.com:5000/myname/myapache /usr/sbin/apach
 ## More information
 
  * [Docker Website](http://www.docker.com/)
- * [docker's Getting Started Guide](https://docs.docker.com/get-started/)
+ * [docker's Getting Started Guide](https://docs.docker.com/learn/)
 
 [aws-ec2]: ../../deploy/cloud/aws-ec2
 [QEMU]: ../../deploy/virt-options/qemu
