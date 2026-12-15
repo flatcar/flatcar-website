@@ -59,7 +59,7 @@
     {{- end -}}
 
     {{ $ogTitle := default "Flatcar Container Linux" $title }}
-    {{ $ogDescription := default $ogTitle (default .Params.description .Params.tagline) }}
+    {{ $ogDescription := default $ogTitle (default .Description .Params.tagline) }}
 
     <!-- Open Graph meta tags -->
     <meta property="og:locale" content="en_US" />
