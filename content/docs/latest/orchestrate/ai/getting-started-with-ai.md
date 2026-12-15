@@ -19,11 +19,10 @@ Running AI on Flatcar is not that different from running any other Kubernetes wo
 
 For a better user experience, it is recommended (but not mandatory) to use GPU instances in the Kubernetes cluster - Flatcar does support both AMD GPU and [NVIDIA GPU](../../os-config/host-config/using-nvidia).
 
-Once the nodes are in a 'Ready' state, we need to deploy Gateway API with the Inference Extension (GAIE) to route the models through a single endpoint based on their header. Any implementation is fine as long as it supports GAIE. Here is an example with Cilium:
+Once the nodes are in a 'Ready' state, we need to deploy Gateway API with the Inference Extension (GAIE) CRDs to route the models through a single endpoint based on their header.
 ``` 
 GAIE_VERSION=v1.6.2
 GA_VERSION=v1.6.3
-CILIUM_VERSION=1.21.0-pre.4
 
 kubectl apply --server-side -f "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${GA_VERSION}/config/crd/standard/gateway.networking.k8s.io_gatewayclasses.yaml"
 kubectl apply --server-side -f "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${GA_VERSION}/config/crd/standard/gateway.networking.k8s.io_gateways.yaml"
@@ -35,14 +34,105 @@ kubectl apply --server-side -f "https://raw.githubusercontent.com/kubernetes-sig
 
 kubectl apply -f "https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/${GAIE_VERSION}/manifests.yaml"
 
+```
+
+An actual implementation needs to be deployed. Here is an example with Cilium or Istio, any implementation will work as long as it support GAIE:
+
+<div>
+  <ul class="nav nav-tabs">
+    <li class="active"><a href="#cilium" class="active" data-bs-toggle="tab">Cilium</a></li>
+    <li><a href="#istio" data-bs-toggle="tab">Istio</a></li>
+  </ul>
+  <div class="tab-content coreos-docs-image-table">
+    <div class="tab-pane active" id="cilium">
+      <div class="channel-info">
+        {{< highlight bash >}}
+CILIUM_VERSION=1.21.0-pre.4
+
 helm upgrade --install cilium cilium --repo https://helm.cilium.io --version "${CILIUM_VERSION}" \
    --namespace kube-system \
    --set kubeProxyReplacement=true \
    --set gatewayAPI.enabled=true \
-   --set gatewayAPI.inferenceExtension.enabled=true
+   --set gatewayAPI.inferenceExtension.enabled=true \
+   --wait
+        {{< /highlight >}}
+      </div>
+    </div>
+    <div class="tab-pane" id="istio">
+      <div class="channel-info">
+        {{< highlight bash >}}
+helm install istio-base istio/base \
+  -n istio-system \
+  --set defaultRevision=default \
+  --create-namespace
+helm install istiod istio/istiod \
+  -n istio-system \
+  --set pilot.env.SUPPORT_GATEWAY_API_INFERENCE_EXTENSION=true \
+  --set pilot.env.ENABLE_GATEWAY_API_INFERENCE_EXTENSION=true \
+  --wait
+        {{< /highlight >}}
+      </div>
+    </div>
+  </div>
+</div>
 
-cilium status --wait
-```
+Finally, we can create the gateway:
+<div>
+  <ul class="nav nav-tabs">
+    <li class="active"><a href="#cilium-gtw" class="active" data-bs-toggle="tab">Cilium</a></li>
+    <li><a href="#istio-gtw" data-bs-toggle="tab">Istio</a></li>
+  </ul>
+  <div class="tab-content coreos-docs-image-table">
+    <div class="tab-pane active" id="cilium-gtw">
+      <div class="channel-info">
+        {{< highlight bash >}}
+kubectl apply -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+  namespace: default
+  labels:
+    airunway.ai/inference-gateway: "true"
+spec:
+  gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      service.beta.kubernetes.io/port_80_health-probe_protocol: tcp
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+EOF
+        {{< /highlight >}}
+      </div>
+    </div>
+    <div class="tab-pane" id="istio-gtw">
+      <div class="channel-info">
+        {{< highlight bash >}}
+kubectl apply -f - <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+  namespace: default
+  labels:
+    airunway.ai/inference-gateway: "true"
+spec:
+  gatewayClassName: istio
+  infrastructure:
+    annotations:
+      service.beta.kubernetes.io/port_80_health-probe_protocol: tcp
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+EOF
+        {{< /highlight >}}
+      </div>
+    </div>
+  </div>
+</div>
 
 For folks running the demo `make lb` will do everything for you (from Flatcar Kubernetes cluster creation to GAIE setup)
 
