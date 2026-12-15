@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode }}">
+<html lang="{{ .Site.Language.Locale }}">
 
 <head>
     <meta charset="utf-8">
@@ -59,7 +59,7 @@
     {{- end -}}
 
     {{ $ogTitle := default "Flatcar Container Linux" $title }}
-    {{ $ogDescription := default $ogTitle (default .Params.description .Params.tagline) }}
+    {{ $ogDescription := default $ogTitle (default .Description .Params.tagline) }}
 
     <!-- Open Graph meta tags -->
     <meta property="og:locale" content="en_US" />
@@ -85,7 +85,7 @@
     <link rel="stylesheet" href="/css/bootstrap.min.css">
 
     <!-- Custom CSS -->
-    {{ $options := (dict "targetPath" "/css/style.css" "outputStyle" "compressed" "enableSourceMap" true) }}
+    {{ $options := (dict "transpiler" "dartsass" "targetPath" "/css/style.css" "outputStyle" "compressed" "enableSourceMap" true) }}
     {{ $style := resources.Get "scss/main.scss" | css.Sass $options | fingerprint}}
     <link rel="stylesheet" href="{{ $style.Permalink }}" integrity="{{ $style.Data.Integrity }}">
 

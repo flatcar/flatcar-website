@@ -7,7 +7,7 @@
   {{ $num_authors := len $authors }}
   {{ $author_index := 1 }}
   {{ range $authors }}
-    {{ $author := default (dict) (index $context.Site.Data.references.authors.authors .) }}
+    {{ $author := default (dict) (index hugo.Data.references.authors.authors .) }}
     {{ if $author }}
       {{ if (index $author "Params") }}
         {{ $author.Params.title }}
