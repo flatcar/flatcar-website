@@ -15,7 +15,7 @@ For a more comprehensive "Getting started" one can follow the steps below throug
 
 ## Cluster deployment
 
-Running AI on Flatcar is not that different from running any other Kubernetes workloads. This "How-to" assumes that a Kubernetes cluster is already up-and-running (See: ["Getting started with Kubernetes"](../kubernetes/getting-started-with-kubernetes)).
+Running AI on Flatcar is not that different from running any other Kubernetes workloads. This "How-to" assumes that a Kubernetes cluster is already up-and-running (See: ["Getting started with Kubernetes"](/docs/latest/orchestrate/kubernetes/getting-started-with-kubernetes/)).
 
 For a better user experience, it is recommended (but not mandatory) to use GPU instances in the Kubernetes cluster - Flatcar does support both AMD GPU and [NVIDIA GPU](../../os-config/host-config/using-nvidia).
 
