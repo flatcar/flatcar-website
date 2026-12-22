@@ -1,5 +1,13 @@
-{{ range $i, $release := sort .chan "version" "desc" }}
-{{ if not (hasPrefix $release.release "current") }}
+{{ $releases := slice }}
+{{ range .chan }}
+  {{ if not (hasPrefix .release "current") }}
+    {{ $vs := split .version "." }}
+    {{ $key := printf "%06d.%06d.%06d" (int (index $vs 0)) (int (index $vs 1)) (int (index $vs 2)) }}
+    {{ $releases = $releases | append (dict "key" $key "release" .) }}
+  {{ end }}
+{{ end }}
+{{ range $i, $e := sort $releases "key" "desc" }}
+{{ $release := $e.release }}
 <div class="release-entry" id="release-{{ $release.version }}">
   {{/* no data-bs-toggle: Bootstrap's data-api preventDefaults clicks on <a> inside the trigger, breaking the version/arch links */}}
   <div class="release-entry__header{{ if ne $i 0 }} collapsed{{ end }}" data-target="#release-body-{{ $release.channel }}-{{ $release.version | replaceRE "\\." "-" }}" aria-expanded="{{ if eq $i 0 }}true{{ else }}false{{ end }}">
@@ -27,5 +35,4 @@
     </div>
   </div>
 </div>
-{{ end }}
 {{ end }}

@@ -33,7 +33,7 @@
                 </a>
                 <div class="card-body">
                 <p class="card-date">
-                    {{ .Params.publishDate.Format "Jan 2, 2006" }}
+                    {{ .PublishDate.Format "Jan 2, 2006" }}
                 </p>
                 <a href="{{ .RelPermalink }}" class="article__related-title">
                     <h6 class="card-title">{{ .Title | markdownify }}</h6>

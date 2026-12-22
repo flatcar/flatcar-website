@@ -4,6 +4,7 @@ import json
 import sys
 import yaml
 from dateutil import parser
+from natsort import natsorted
 
 if len(sys.argv) == 1 or sys.argv[1] == '-h' or sys.argv[1] == '--help':
     print('Usage: ', sys.argv[0], 'YAMLFILES... > JSONFILE')
@@ -13,7 +14,7 @@ if len(sys.argv) == 1 or sys.argv[1] == '-h' or sys.argv[1] == '--help':
     sys.exit()
 
 all_releases = {}
-for path in sys.argv[1:]:
+for path in natsorted(sys.argv[1:]):
     with open(path) as f:
         release = yaml.safe_load(f)
         obj = {}

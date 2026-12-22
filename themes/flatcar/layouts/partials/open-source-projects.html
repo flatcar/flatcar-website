@@ -10,7 +10,7 @@
     <div class="col-12 col-md-{{ $numCols }}">
       <h4><a href={{ cond $hasContent .Permalink .Params.link }}>{{ or .Params.name .Params.title }}</a></h4>
       {{ if $showDescription }}
-        <p>{{ .Params.description }}</p>
+        <p>{{ .Description }}</p>
       {{ end }}
     </div>
   {{ end }}

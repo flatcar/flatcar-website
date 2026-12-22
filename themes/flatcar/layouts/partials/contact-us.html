@@ -4,7 +4,7 @@
 {{/*   contact.header -> the header/title to show on top of the form; not used if `simple` is true */}}
 
 {{ $contact := .Params.contact }}
-{{ $kinvolk := $.Site.Data.company.metadata }}
+{{ $kinvolk := hugo.Data.company.metadata }}
 
 {{ if $contact.simple }}
 <section class="section-contact-us-simple lines-above">

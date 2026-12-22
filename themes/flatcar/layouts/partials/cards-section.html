@@ -30,7 +30,7 @@
                   <a style="height: 2em; text-align: center; color: {{ $styles.fgcolor }}" href="{{ .Params.link }}">
                     <h5 class="card-title">{{ .Params.title }}</h5>
                   </a>
-                  <p class="card-description">{{ or (markdownify .Params.description) .Content }}</p>
+                  <p class="card-description">{{ or (markdownify .Description) .Content }}</p>
                 </div>
                 <div class="mt-auto pt-2 row g-0 w-100 justify-content-center">
                   <a

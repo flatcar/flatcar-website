@@ -15,7 +15,7 @@
 {{ $area := $companies_section.area | default "" }}
 {{ $type := $companies_section.type | default "" }}
 {{ if not $names }}
-  {{ range $company, $value := $ctx.Site.Data.references.companies.companies }}
+  {{ range $company, $value := hugo.Data.references.companies.companies }}
     {{ if ((in $value.area $area) | or (not $area)) | and ((in $value.type $type) | or (not $type)) }}
       {{ $names = append $company $names }}
     {{ end }}
@@ -35,7 +35,7 @@
   <div class="row align-item-center justify-content-center mt-2">
     {{ $processedImages := dict }}
     {{ range $names }}
-      {{ $company := index $ctx.Site.Data.references.companies.companies . }}
+      {{ $company := index hugo.Data.references.companies.companies . }}
       {{- $path := print "*/companies/" $company.logo -}}
       {{- $image := resources.GetMatch $path -}}
       {{- $imagePath := path.Join "/media/companies/" $company.logo -}}
@@ -71,7 +71,7 @@
                 {{ $arrayIndex := (mul $pageNum $perPage) | add $index }}
                 {{ if lt $arrayIndex (len $names) }}
                   {{ $fullIndex := index $names $arrayIndex }}
-                  {{ $company := index $ctx.Site.Data.references.companies.companies $fullIndex }}
+                  {{ $company := index hugo.Data.references.companies.companies $fullIndex }}
                   <div class="col-12 logo col-sm-6 d-flex">
                     {{- $imagePath := index $processedImages $company.logo -}}
                     <img loading="lazy" src="{{ $imagePath }}" alt="{{ $company.name }}" />
